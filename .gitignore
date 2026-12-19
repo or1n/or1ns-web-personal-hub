@@ -1,0 +1,11 @@
+# Data and secrets stay on this PC only
+invoices/
+resume/
+planner/
+secrets.enc
+*.key
+.master-key
+*.master-key
+.env
+*.pem
+*.db
