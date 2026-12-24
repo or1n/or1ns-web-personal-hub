@@ -12,4 +12,6 @@ The personal apps (Planner, Resume Builder, Invoices and Quotes, Expense Splitte
 
 Personal and Monoframe apps use their own non-pixel theme (with a loading screen); only the MapleStory apps use the pixel-art theme.
 
+Licensed under the [Apache License 2.0](LICENSE).
+
 Back to [or1n's web apps](https://github.com/or1n/or1ns-web-apps).

@@ -9,3 +9,6 @@ secrets.enc
 .env
 *.pem
 *.db
+splitter/
+home-inventory/
+app-inventory/
