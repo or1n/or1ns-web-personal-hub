@@ -1,14 +1,6 @@
-# Data and secrets stay on this PC only
-invoices/
-resume/
-planner/
-secrets.enc
-*.key
-.master-key
-*.master-key
-.env
-*.pem
-*.db
-splitter/
-home-inventory/
-app-inventory/
+# everything here is private data kept on this PC
+*
+!.gitignore
+!LICENSE
+!NOTICE
+!README.md
