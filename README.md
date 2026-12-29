@@ -7,11 +7,11 @@ The one record other Personal apps read. First part: **Health** at `/health/`.
 - Health documents from the Documents app, by sender (labels only, read-only).
 - Data: `health.db` in the Personal user data folder, never in the repository.
 
+- One search over planner, finance, documents, bookkeeping, home inventory and the shared records, 25 results a page; each app reads its own files, read-only (`POST /api/hub/search`). Splitter, resume, workshop and app inventory are listed as not searched.
 - Your other apps: how much each holds and what is coming up (tasks, document deadlines, costs, reorders). Counts and dates only; each app reads its own data through `lib/provider.mjs`, read-only (`GET /api/overview`).
-
 - Shared records, one `hub.db` per profile: organisations and their spellings, products and price history, category names, links between records and shared values, with export and import. Names found in Finance and Documents are suggested and saved only when you say yes. Other apps offer these names while you type.
 
-Not built yet: encrypted notes, search across apps.
+Not built yet: encrypted notes, one shared profile list.
 
 Test: `node --test personal/hub/tests/*.test.mjs`
 

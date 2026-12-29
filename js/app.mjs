@@ -14,6 +14,7 @@ async function call(method, path, body) {
 }
 import { t as tl, locale } from "./i18n.mjs";
 import { loadShared, sharedSection } from "./shared.mjs";
+import { initSearch, searchSection } from "./search.mjs";
 
 const app = /** @type {HTMLElement} */ (document.querySelector("#app"));
 const S = { items: [], docs: [], other: null, otherError: "", edit: null, error: "" };
@@ -115,6 +116,7 @@ function render() {
   const used = (kind) => S.items.filter((m) => !m.stopped && m.kind === kind);
   draw(html`
     ${S.error ? html`<p role="alert">${S.error}</p>` : nothing}
+    ${searchSection()}
     <div class="sub"><p role="status">${due.length ? tl("medOrderNow", { names: due.map((m) => `${m.name} ${m.strength}`.trim()).join(", ") }) : tl("medNothingDue")}</p>
       <button class="btn" type="button" @click=${() => { S.edit = { kind: "medicine", lead: 10 }; render(); }}>${tl("medAdd")}</button>
       <button class="btn btn--ghost" type="button" @click=${() => calendarFile().catch((e) => toast(e.message, { tone: "bad" }))}>${tl("medCalendar")}</button></div>
@@ -127,4 +129,5 @@ function render() {
     ${sharedSection()}
   `, app);
 }
+initSearch(call, render);
 load();

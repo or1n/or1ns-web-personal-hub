@@ -29,7 +29,7 @@ async function reload() {
     const p = await call("GET", q("parties"));
     S.profile = p.profile; S.parties = p.parties;
     const [products, categories, links, params] = await Promise.all(["products", "categories", "links", "params"].map((n) => call("GET", q(n))));
-    Object.assign(S, { products: products.products, categories: categories.categories, links: links.links, params: params.params, error: "" });
+    Object.assign(S, { products: products.products, categories: categories.categories, links: links.links, linkTotal: links.total, params: params.params, error: "" });
     redraw();
     S.suggestions = (await call("GET", q("suggestions"))).suggestions;
   } catch (e) { S.error = tl("shFailed", { reason: e.message }); }
@@ -87,11 +87,12 @@ const kindSelect = (name, value) => html`<select class="input" name=${name} aria
 const field = (name, label, extra = {}) => html`<label class="field"><span class="field__label">${label}</span><input class="input" name=${name} type=${extra.type ?? "text"} maxlength="120" ?required=${extra.required}></label>`;
 const smallButton = (label, fn) => html`<button class="btn btn--ghost btn--sm" type="button" @click=${fn}>${label}</button>`;
 
+const answer = (e, name) => { const d = formData(e); change("suggestion", { name, yes: true, kind: d.kind }); };
 const suggestions = () => (S.suggestions.length ? tileView(tl("shSuggestions"), html`
-  <ul>${S.suggestions.map((s) => html`<li><form class="cluster" @submit=${(e) => { const d = formData(e); change("suggestion", { name: s.name, yes: true, kind: d.kind }); }}>
-    <span>${s.name} <span class="muted small">${s.apps.map((a) => tl(`app_${a}`)).join(", ")} · ${s.n}×</span></span>
-    ${kindSelect("kind", "shop")}<button class="btn btn--sm" type="submit">${tl("shAdd")}</button>
-    ${smallButton(tl("shNo"), () => change("suggestion", { name: s.name, yes: false, kind: "" }))}</form></li>`)}</ul>`, { sub: tl("shSuggestionsSub") }) : nothing);
+  <div class="table-wrap"><table class="ui-table" data-steady="x"><thead><tr><th>${tl("medName")}</th><th>${tl("shKind")}</th><th></th></tr></thead>
+    <tbody>${S.suggestions.map((s, i) => html`<tr><td>${s.name} <span class="muted small">${s.apps.map((a) => tl(`app_${a}`)).join(", ")} · ${s.n}×</span></td>
+      <td><form id=${`sug${i}`} @submit=${(e) => answer(e, s.name)}>${kindSelect("kind", "shop")}</form></td>
+      <td class="r"><button class="btn btn--sm" type="submit" form=${`sug${i}`}>${tl("shAdd")}</button> ${smallButton(tl("shNo"), () => change("suggestion", { name: s.name, yes: false, kind: "" }))}</td></tr>`)}</tbody></table></div>`, { sub: tl("shSuggestionsSub") }) : nothing);
 
 const parties = () => tileView(tl("shParties"), html`
   ${S.parties.length ? html`<div class="table-wrap"><table class="ui-table" data-steady="x"><thead><tr><th>${tl("medName")}</th><th>${tl("shKind")}</th><th>${tl("shSpellings")}</th><th></th></tr></thead>
@@ -109,7 +110,7 @@ const products = () => tileView(tl("shProducts"), html`
 
 const rest = () => tileView(tl("shOther"), html`
   <details><summary>${tl("shCategories")} (${S.categories.length})</summary><ul>${S.categories.map((c) => html`<li>${catName(c)} ${smallButton(tl("medEdit"), () => rename(c))}</li>`)}</ul></details>
-  <details><summary>${tl("shLinks")} (${S.links.length})</summary>${S.links.length ? html`<ul>${S.links.map((l) => html`<li>${l.from} · ${tl(`rel_${l.rel}`)} · ${l.to} ${smallButton(tl("medDelete"), () => remove("link/delete", l.id, l.from))}</li>`)}</ul>` : html`<p class="muted">${tl("shNoLinks")}</p>`}</details>
+  <details><summary>${tl("shLinks")} (${S.linkTotal ?? S.links.length})</summary>${S.linkTotal > S.links.length ? html`<p class="muted small">${tl("shShowing", { shown: S.links.length, total: S.linkTotal })}</p>` : nothing}${S.links.length ? html`<ul>${S.links.map((l) => html`<li>${l.from} · ${tl(`rel_${l.rel}`)} · ${l.to} ${smallButton(tl("medDelete"), () => remove("link/delete", l.id, l.from))}</li>`)}</ul>` : html`<p class="muted">${tl("shNoLinks")}</p>`}</details>
   <details><summary>${tl("shParams")} (${S.params.length})</summary><ul>${S.params.map((p) => html`<li>${p.key}: ${p.value} ${p.unit}</li>`)}</ul>
     <form class="cluster" @submit=${(e) => add(e, "param", (d) => d)}>${field("key", tl("shKey"), { required: true })}${field("value", tl("shValue"), { required: true })}${field("unit", tl("shUnit"))}<button class="btn" type="submit">${tl("shAdd")}</button></form></details>
   <div class="cluster">${smallButton(tl("shExport"), () => exportFile().catch((e) => toast(e.message, { tone: "bad" })))}
