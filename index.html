@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Medicines and supplements: what you use, when it runs out, when and where to order it.">
+<meta name="color-scheme" content="light dark">
+<title>Health</title>
+<script src="/shared/js/boot-prefs.js" data-lang="en" data-theme="system"></script>
+<link rel="stylesheet" href="/shared/design/ui-personal.css?v=0.0.1">
+<link rel="stylesheet" href="/shared/design/ui-report.css">
+<link rel="stylesheet" href="css/health.css">
+</head>
+<body>
+<div class="frame">
+  <header class="topbar">
+    <div class="brand"><span class="brand__mark" aria-hidden="true">✚</span><div><h1 data-i18n="healthLink">Health</h1><p class="brand__sub" data-i18n="medicinesSub">What you use, when it runs out, where to order it</p></div></div>
+    <div class="topbar__actions"><span id="status" class="muted small" role="status" aria-live="polite"></span></div>
+  </header>
+  <main id="app" class="stack-lg"></main>
+</div>
+<script type="module" src="js/app.mjs"></script>
+<script type="module" src="/shared/js/suite-bar.mjs?app=health&header=x-health-app"></script>
+</body>
+</html>

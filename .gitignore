@@ -1,6 +1,10 @@
-# everything here is private data kept on this PC
-*
-!.gitignore
-!LICENSE
-!NOTICE
-!README.md
+# saved data, logs and backups never enter the repository
+*.db
+*.db-*
+*.enc
+*.log
+data/
+backups/
+userdata/
+.env*
+node_modules/

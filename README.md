@@ -1,17 +1,20 @@
 # Personal hub
 
-Where the saved data of the personal apps lives, and what is never shared.
+The one record other Personal apps read. First part: **Health** at `/health/`.
 
-| Where | What |
-|---|---|
-| App repos (`or1ns-web-personal-*`) | Code, schema, docs, tests (public) |
-| This repo | Layout and rules only: no data, no keys |
-| Local only, git-ignored | Every app's data folder (invoices, CVs, plans, trips, home inventory, PC scans), encryption keys, `secrets.enc` |
+- What you use, how you take it, when it runs out, when to order it and where.
+- Calendar file with the order days; English and Dutch.
+- Health documents from the Documents app, by sender (labels only, read-only).
+- Data: `health.db` in the Personal user data folder, never in the repository.
 
-The personal apps (Planner, Resume Builder, Invoices and Quotes, Expense Splitter, Home Inventory, App Inventory) write their data to local folders on the PC that runs them. Back them up to a private place of your own; real names, addresses and invoices never belong in a public repo. The demo and screenshots of every app use dummy data.
+- Your other apps: how much each holds and what is coming up (tasks, document deadlines, costs, reorders). Counts and dates only; each app reads its own data through `lib/provider.mjs`, read-only (`GET /api/overview`).
 
-Personal and Monoframe apps use their own non-pixel theme (with a loading screen); only the MapleStory apps use the pixel-art theme.
+- Shared records, one `hub.db` per profile: organisations and their spellings, products and price history, category names, links between records and shared values, with export and import. Names found in Finance and Documents are suggested and saved only when you say yes. Other apps offer these names while you type.
+
+Not built yet: encrypted notes, search across apps.
+
+Test: `node --test personal/hub/tests/*.test.mjs`
+
+It is mounted by the Personal tray and uses the shared library, so it runs inside [or1n's web apps](https://github.com/or1n/or1ns-web-apps), not on its own. Data stays on the PC that runs it.
 
 Licensed under the [Apache License 2.0](LICENSE).
-
-Back to [or1n's web apps](https://github.com/or1n/or1ns-web-apps).

@@ -1,0 +1,5 @@
+/* Health: only page layout; the parts come from the shared design system. */
+.stack-lg { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3, 1rem); padding: var(--space-3, 1rem); min-width: 0; }
+.form { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.form .wide { grid-column: 1 / -1; }
+.sub { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
