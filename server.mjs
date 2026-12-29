@@ -1,6 +1,8 @@
 // Personal hub: the one record other personal apps read. First part: health (/health/ on the suite's port).
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { chosenProfile, DEMO } from "../../shared/node/active-profile.mjs";
+import { dataRoot } from "../../shared/node/instance.mjs";
 import { shield } from "../../shared/node/guard.mjs";
 import { guard, makeSend } from "../../shared/node/http.mjs";
 import { serveAppFile } from "../../shared/node/asset-links.mjs";
@@ -12,8 +14,9 @@ const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const SHARED = resolve(ROOT, "..", "..", "shared");
 const fallbackSend = makeSend();
 
-/** @param {{ store?: ReturnType<typeof createStore>, hub?: ReturnType<typeof createHubDb> }} [o] */
-export function createHandler({ store = createStore(), hub = createHubDb() } = {}) {
+/** hidden(): the suite shows the example profile, which has no health data, so none of yours is given out.
+ *  @param {{ store?: ReturnType<typeof createStore>, hub?: ReturnType<typeof createHubDb>, hidden?: () => boolean }} [o] */
+export function createHandler({ store = createStore(), hub = createHubDb(), hidden = () => chosenProfile(dataRoot()) === DEMO } = {}) {
   const routes = createRoutes(store, { hub });
   return async function handler(req, res) {
     if (shield(req, res)) return;
@@ -25,6 +28,7 @@ export function createHandler({ store = createStore(), hub = createHubDb() } = {
       let path; try { path = decodeURIComponent(url.pathname); } catch { return send(req, res, 400, { error: "Bad address" }); }
       if (path.includes("\0") || path.split("/").includes("..")) return send(req, res, 400, { error: "Bad address" });
       if (path.startsWith("/api/")) {
+        if (hidden()) return send(req, res, 403, { error: "Health is not shown in the example profile: switch to your own in the header." });
         if (await routes.dispatch(req, res, path, { send, url })) return;
         return send(req, res, 404, { error: "Not found" });
       }
