@@ -8,13 +8,20 @@ import { t as tl, locale } from "./i18n.mjs";
 const KINDS = ["shop", "pharmacy", "carer", "insurer", "government", "employer", "garage", "bank", "person", "other"];
 const S = { profile: "", parties: [], products: [], categories: [], links: [], params: [], suggestions: [], error: "", busy: false };
 let call, redraw = () => {};
+/** Finance's own category names, read from the running Finance app. */
+let financeWords = {};
+const FINANCE_STRINGS = "/finance/js/i18n-strings.mjs";
 
 const money = (c) => (c === null || c === undefined ? "–" : new Intl.NumberFormat(locale(), { style: "currency", currency: "EUR" }).format(c / 100));
+const dutch = () => locale().startsWith("nl");
+/** A category's name: the owner's own, else the one Finance shows. */
+const catName = (c, lang = dutch() ? "nl" : "en") => (lang === "nl" ? c.nameNl : c.nameEn) || financeWords[lang]?.cat?.[c.key] || c.key;
 const q = (path) => `hub/${path}${S.profile ? `${path.includes("?") ? "&" : "?"}profile=${encodeURIComponent(S.profile)}` : ""}`;
 
 /** @param {(method: string, path: string, body?: unknown) => Promise<any>} api @param {() => void} render */
 export async function loadShared(api, render) {
   call = api; redraw = render;
+  financeWords = (await import(FINANCE_STRINGS).catch(() => ({}))).STRINGS ?? {};
   await reload();
 }
 async function reload() {
@@ -48,9 +55,9 @@ async function price(p) {
   await change("offer", { product: p.id, shop, cents: Math.round(Number(euros) * 100), seenAt: new Date().toLocaleDateString("sv-SE") });
 }
 async function rename(c) {
-  const nameNl = await ask({ title: c.key, input: { label: tl("shNameNl"), value: c.nameNl } });
+  const nameNl = await ask({ title: c.key, input: { label: tl("shNameNl"), value: catName(c, "nl") } });
   if (!nameNl) return;
-  const nameEn = await ask({ title: c.key, input: { label: tl("shNameEn"), value: c.nameEn } });
+  const nameEn = await ask({ title: c.key, input: { label: tl("shNameEn"), value: catName(c, "en") } });
   if (nameEn) await change("category", { key: c.key, nameNl, nameEn });
 }
 async function spelling(p) {
@@ -101,7 +108,7 @@ const products = () => tileView(tl("shProducts"), html`
   { sub: tl("shProductsSub") });
 
 const rest = () => tileView(tl("shOther"), html`
-  <details><summary>${tl("shCategories")} (${S.categories.length})</summary><ul>${S.categories.map((c) => html`<li>${locale().startsWith("nl") ? c.nameNl : c.nameEn} ${smallButton(tl("medEdit"), () => rename(c))}</li>`)}</ul></details>
+  <details><summary>${tl("shCategories")} (${S.categories.length})</summary><ul>${S.categories.map((c) => html`<li>${catName(c)} ${smallButton(tl("medEdit"), () => rename(c))}</li>`)}</ul></details>
   <details><summary>${tl("shLinks")} (${S.links.length})</summary>${S.links.length ? html`<ul>${S.links.map((l) => html`<li>${l.from} · ${tl(`rel_${l.rel}`)} · ${l.to} ${smallButton(tl("medDelete"), () => remove("link/delete", l.id, l.from))}</li>`)}</ul>` : html`<p class="muted">${tl("shNoLinks")}</p>`}</details>
   <details><summary>${tl("shParams")} (${S.params.length})</summary><ul>${S.params.map((p) => html`<li>${p.key}: ${p.value} ${p.unit}</li>`)}</ul>
     <form class="cluster" @submit=${(e) => add(e, "param", (d) => d)}>${field("key", tl("shKey"), { required: true })}${field("value", tl("shValue"), { required: true })}${field("unit", tl("shUnit"))}<button class="btn" type="submit">${tl("shAdd")}</button></form></details>
