@@ -3,6 +3,7 @@
 import { html, nothing } from "/shared/js/view.mjs";
 import { toast } from "/shared/js/feedback.mjs";
 import { tileView } from "/shared/js/parts.mjs";
+import { shrinkImage } from "/shared/js/image.mjs";
 import { t as tl, locale } from "./i18n.mjs";
 
 const V = { totals: null, shop: null, days: 180, preview: null, call: null, render: () => {}, reload: async () => {} };
@@ -42,6 +43,24 @@ export const extraFields = (m, field) => html`
   ${area("assumptionLines", tl("medAssumptions"), (m.assumptions ?? []).join("\n"))}
   <label><input type="checkbox" name="confirm" .checked=${!!m.confirm}> ${tl("medIsConfirm")}</label>`;
 
+/* ---------- photos ---------- */
+/** The item's photos in the edit form; `m` is the form's own copy, so typed text stays. */
+export function photoBlock(m) {
+  if (!m.id) return nothing;
+  const add = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try { const { photo } = await V.call("POST", "meds/photos", { id: m.id, data: await shrinkImage(file) }); m.photos = [...(m.photos ?? []), photo]; V.render(); } catch (err) { fail(err); }
+  };
+  const drop = async (photo) => {
+    try { await V.call("POST", "meds/photos/remove", { id: m.id, photo }); m.photos = m.photos.filter((p) => p !== photo); V.render(); } catch (err) { fail(err); }
+  };
+  return html`<div class="wide sub">${(m.photos ?? []).map((p) => html`<span><img class="photo photo--lg" width="192" height="144" loading="lazy" decoding="async" alt=${m.name} src=${`api/meds/photos/${p}`}>
+    <button class="btn btn--ghost btn--sm" type="button" @click=${() => drop(p)}>${tl("medUndo")}</button></span>`)}
+    <label>${tl("medPhoto")} <input class="input" type="file" accept="image/png,image/jpeg,image/webp" @change=${add}></label></div>`;
+}
+
 /* ---------- totals ---------- */
 const LEVEL = { over: ["bad", "medOver"], near: ["warn", "medNear"], ok: ["good", "medBelow"], none: ["muted", "medNoLevel"] };
 const totalRow = (r) => html`<tr>
@@ -74,7 +93,12 @@ async function setDays(e) {
   V.days = Number(e.target.value) || 180;
   try { V.shop = await V.call("GET", `meds/shopping?days=${V.days}`); V.render(); } catch (err) { fail(err); }
 }
-export function shoppingSection(items) {
+/** The pharmacy's own letters and notes in the Documents app, matched on the sender's name. */
+function pharmacyDocs(pharmacy, docs) {
+  const rows = docs.filter((d) => d.correspondent && pharmacy.some((m) => m.source.toLowerCase().includes(d.correspondent.toLowerCase())));
+  return rows.length ? html`<ul>${rows.slice(0, 10).map((d) => html`<li>${d.date} · <a href="/documents/">${d.title}</a></li>`)}</ul>` : nothing;
+}
+export function shoppingSection(items, docs = []) {
   const s = V.shop;
   if (!s) return nothing;
   const pharmacy = items.filter((m) => m.supply === "pharmacy" && !m.stopped);
@@ -85,6 +109,7 @@ export function shoppingSection(items) {
       ${s.split.length ? html`<h3>${tl("medSplit")}: ${euro(s.splitTotal)}</h3>${shopTable(s.split)}<h3>${tl("medPerShop")}</h3>${shopTable(s.perShop)}` : nothing}
       ${s.unknown.length ? html`<p class="muted small">${tl("medUnknownStock", { names: s.unknown.map((u) => u.name).join(", ") })}</p>` : nothing}`, { sub: tl("medShoppingSub") })}
     ${pharmacy.length ? tileView(tl("medPharmacyList"), html`<ul>${pharmacy.map((m) => html`<li>${m.name} ${m.strength}: ${m.orderBy ? new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(m.orderBy)) : "–"}</li>`)}</ul>
+      ${pharmacyDocs(pharmacy, docs)}
       ${orderPage ? html`<p>${link(orderPage, tl("medPharmacyOrders"))}</p>` : nothing}`, { sub: tl("medPharmacyListSub") }) : nothing}`;
 }
 

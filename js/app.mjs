@@ -15,7 +15,7 @@ async function call(method, path, body) {
 import { t as tl, locale } from "./i18n.mjs";
 import { loadShared, sharedSection } from "./shared.mjs";
 import { initSearch, searchSection } from "./search.mjs";
-import { initMeds, loadMeds, extraFields, readExtra, totalsSection, shoppingSection, recentSection, importSection, exportFile, priceInfo } from "./meds-view.mjs";
+import { initMeds, loadMeds, extraFields, readExtra, totalsSection, shoppingSection, recentSection, importSection, exportFile, priceInfo, photoBlock } from "./meds-view.mjs";
 
 const app = /** @type {HTMLElement} */ (document.querySelector("#app"));
 const S = { items: [], recent: [], demo: false, importable: false, docs: [], other: null, otherError: "", edit: null, error: "" };
@@ -83,6 +83,7 @@ const form = () => html`<form class="ui-card ui-card--pad form" @submit=${submit
   ${field("perDay", tl("medPerDay"), "number")}${field("stock", tl("medStock"), "number")}${field("counted", tl("medCounted"), "date")}${field("until", tl("medUntil"), "date")}
   ${field("lead", tl("medLead"), "number")}${field("source", tl("medFrom"))}${field("link", tl("medLink"), "url")}${field("prescriber", tl("medPrescriber"))}
   ${extraFields(S.edit, field)}
+  ${photoBlock(S.edit)}
   <label class="wide">${tl("medNote")}<textarea class="input" name="note" rows="2" .value=${S.edit.note ?? ""}></textarea></label>
   <label><input type="checkbox" name="stopped" .checked=${!!S.edit.stopped}> ${tl("medIsStopped")}</label>
   <label><input type="checkbox" name="estimate" .checked=${!!S.edit.estimate}> ${tl("medIsEstimate")}</label>
@@ -148,7 +149,7 @@ function render() {
     ${table(tl("medMedicines"), used("medicine"), tl("medMedicinesSub"))}
     ${table(tl("medSupplements"), used("supplement"), tl("medSupplementsSub"))}
     ${table(tl("medStoppedList"), S.items.filter((m) => m.stopped), tl("medStoppedSub"))}
-    ${shoppingSection(S.items)}
+    ${shoppingSection(S.items, S.docs)}
     ${totalsSection()}
     ${recentSection(S.recent)}
     ${S.demo ? nothing : html`${documentList()}${otherApps()}${sharedSection()}`}

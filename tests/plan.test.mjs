@@ -84,6 +84,24 @@ test("the old record is backed up and copied to the owner's profile once", () =>
   rmSync(dir, { recursive: true, force: true });
 });
 
+test("a photo is stored with its item, served back, and only real pictures are taken", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "hub-photo-"));
+  const store = createStore({ dir, documents: join(dir, "none") });
+  const m = cleanMed({ name: "Pill", perDay: 1 });
+  store.save(m);
+  const server = createServer(createHandler({ store, hubDir: dir, profile: () => "tester", hub: /** @type {any} */ ({}), home: /** @type {any} */ ({}) }));
+  await new Promise((r) => server.listen(0, () => r(undefined)));
+  t.after(() => { server.close(); store.close(); });
+  const origin = `http://localhost:${/** @type {any} */ (server.address()).port}`;
+  const post = (data) => fetch(`${origin}/api/meds/photos`, { method: "POST", headers: { "Content-Type": "application/json", "x-health-app": "1", origin }, body: JSON.stringify({ id: m.id, data }) });
+  assert.equal((await post(Buffer.from("not a picture at all").toString("base64"))).status, 400);
+  const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(16)]);
+  const { photo } = await (await post(png.toString("base64"))).json();
+  assert.deepEqual(store.items()[0].photos, [photo]);
+  const back = await fetch(`${origin}/api/meds/photos/${photo}`);
+  assert.equal(back.headers.get("content-type"), "image/png");
+});
+
 test("the example profile gets its own made-up list and nothing else", async (t) => {
   const dir = mkdtempSync(join(tmpdir(), "hub-demo-"));
   const server = createServer(createHandler({ hubDir: dir, profile: () => "jane-doe", hub: /** @type {any} */ ({}), home: /** @type {any} */ ({}) }));

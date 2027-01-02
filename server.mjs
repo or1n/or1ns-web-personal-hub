@@ -31,7 +31,7 @@ export function createHandler({ store, hub = createHubDb(), profile = () => chos
     if (!store && !demo && name === ownProfile(dataRoot())) moveHealth(hubDir, name);
     const record = store ?? createStore({ dir });
     if (!store && demo && !record.total()) for (const m of demoMeds(new Date().toLocaleDateString("sv-SE"))) record.save(m);
-    r = createRoutes(record, demo ? { apps: [], demo } : { hub, intakeDir: join(dir, "intake"), home: { store: home, profile: name } });
+    r = createRoutes(record, demo ? { apps: [], demo } : { hub, intakeDir: join(dir, "intake"), photoDir: join(dir, "photos"), home: { store: home, profile: name } });
     open.set(name, r);
     return r;
   }

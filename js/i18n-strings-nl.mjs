@@ -1,5 +1,6 @@
 // Dutch health page strings; English is in i18n-strings.mjs.
 export const NL = {
+    "medPhoto": "Foto toevoegen",
     "medUnverified": "prijs niet gecontroleerd",
     "medCautions": "Aandachtspunten uit het onderzoek",
     "medOptions": "Andere gevonden opties",

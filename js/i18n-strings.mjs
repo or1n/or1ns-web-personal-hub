@@ -2,6 +2,7 @@
 import { NL } from "./i18n-strings-nl.mjs";
 export const STRINGS = {
   "en": {
+    "medPhoto": "Add a photo",
     "medUnverified": "unverified price",
     "medCautions": "Cautions from the research",
     "medOptions": "Other options found",
